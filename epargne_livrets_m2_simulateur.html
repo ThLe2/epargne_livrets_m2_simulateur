@@ -168,6 +168,22 @@
   var MOIS = ["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
   var JOURS = ["L","M","M","J","V","S","D"];
   var state = { annee:2026, moisDep:0, V:null, R:null, mode:"V" };
+  /* TMK — conservation des saisies (localStorage) */
+  var CLE_SAISIES = "tmk_saisies:" + location.pathname;
+  try{
+    var sv = JSON.parse(localStorage.getItem(CLE_SAISIES) || "null");
+    if(sv){
+      if([2026,2027,2028].indexOf(sv.annee) >= 0) state.annee = sv.annee;
+      if(sv.moisDep >= 0 && sv.moisDep <= 11) state.moisDep = sv.moisDep;
+      state.V = sv.V ? new Date(sv.V) : null;
+      state.R = sv.R ? new Date(sv.R) : null;
+      state.mode = sv.mode === "R" ? "R" : "V";
+    }
+  }catch(e){}
+  function sauverSaisies(){
+    try{ localStorage.setItem(CLE_SAISIES, JSON.stringify({annee:state.annee, moisDep:state.moisDep,
+      V:state.V ? state.V.getTime() : null, R:state.R ? state.R.getTime() : null, mode:state.mode})); }catch(e){}
+  }
 
   function njours(y,m){ return new Date(y,m+1,0).getDate(); }
   // index absolu de quinzaine
@@ -237,6 +253,7 @@
   }
 
   function render(){
+    sauverSaisies();
     var c = calcul();
     var cal = document.getElementById("calendrier");
     cal.innerHTML = "";
@@ -364,6 +381,12 @@
 
   render();
 })();
+</script>
+<script>/* TMK — bouton d'effacement des saisies */
+(function(){try{var b=document.createElement("button");b.type="button";b.textContent="Effacer mes saisies";
+b.setAttribute("style","position:fixed;right:14px;bottom:14px;z-index:9999;padding:7px 12px;border-radius:8px;border:1px solid #b9a7c2;background:#fff;color:#5b2a6e;font:600 13px/1.2 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 6px rgba(0,0,0,.12)");
+b.addEventListener("click",function(){try{localStorage.removeItem("tmk_saisies:"+location.pathname);}catch(e){}location.reload();});
+document.body.appendChild(b);}catch(e){}})();
 </script>
 </body>
 </html>
